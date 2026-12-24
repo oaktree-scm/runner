@@ -213,7 +213,7 @@ async fn a_merge_queue_lands_what_real_jobs_accept_and_undoes_what_broke_later()
     }
     assert_eq!(ends, ["landed", "open", "landed"]);
 
-    yard.ana.ask("repo.set_policy", at(json!({ "policy": { "revert_broken": true } }))).await?;
+    yard.ana.ask("repo.set_policy", at(json!({ "policy": { "merge_queue": false } }))).await?;
     let broken = yard.change(&[("parts/d", "WRONG\n")])?;
     yard.ana.land("ana", "app", broken).await?;
     let found = yard
