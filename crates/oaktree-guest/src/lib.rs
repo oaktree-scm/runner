@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Write};
 
 pub mod layout;
+pub mod loopback;
 
 pub const CONTROL_PORT: u32 = 1;
 pub const PROXY_PORT: u32 = 2;
