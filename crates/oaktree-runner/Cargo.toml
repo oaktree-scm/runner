@@ -1,0 +1,38 @@
+[package]
+name = "oaktree-runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "oak-runner"
+path = "src/bin/oak_runner.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap = { workspace = true }
+oaktree-auth = { path = "../oaktree-auth" }
+oaktree-client = { path = "../oaktree-client" }
+oaktree-core = { path = "../oaktree-core" }
+oaktree-crypto = { path = "../oaktree-crypto" }
+oaktree-derive = { path = "../oaktree-derive" }
+oaktree-guest = { path = "../oaktree-guest" }
+oaktree-mount = { path = "../oaktree-mount" }
+oaktree-platform = { path = "../oaktree-platform" }
+oaktree-storage = { path = "../oaktree-storage" }
+rustix = { workspace = true, features = ["fs", "process"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+oaktree-server = { path = "../oaktree-server" }
+oaktree-testing = { path = "../oaktree-testing" }
+tempfile = { workspace = true }
