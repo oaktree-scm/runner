@@ -1,6 +1,6 @@
 use crate::RunnerError;
-use std::fs;
-use std::io::ErrorKind;
+use std::fs::{self, File};
+use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -26,8 +26,12 @@ pub struct Usage {
     pub ran_out_of_memory: bool,
 }
 
+fn tell(path: &Path, text: &str) -> io::Result<()> {
+    File::options().write(true).open(path)?.write_all(text.as_bytes())
+}
+
 fn write(path: &Path, text: &str) -> Result<(), RunnerError> {
-    fs::write(path, text).map_err(|e| RunnerError::File(path.to_path_buf(), e))
+    tell(path, text).map_err(|e| RunnerError::File(path.to_path_buf(), e))
 }
 
 fn own_group() -> Result<PathBuf, RunnerError> {
@@ -113,7 +117,7 @@ impl Cage {
     }
 
     pub fn kill(&self) {
-        if let Err(error) = fs::write(self.dir.join("cgroup.kill"), "1")
+        if let Err(error) = tell(&self.dir.join("cgroup.kill"), "1")
             && error.kind() != ErrorKind::NotFound
         {
             tracing::warn!(%error, cage = %self.dir.display(), "could not stop a job");
