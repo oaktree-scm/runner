@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/oaktree-runner",
+    "crates/oaktree-guest",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+rust_2024_compatibility = { level = "deny", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[workspace.dependencies]
+oaktree-api = { git = "https://github.com/oaktree-scm/api", tag = "v0.1.0" }
+oaktree-client = { git = "https://github.com/oaktree-scm/client", tag = "v0.1.0" }
+oaktree-core = { git = "https://github.com/oaktree-scm/core", tag = "v0.1.0" }
+oaktree-crypto = { git = "https://github.com/oaktree-scm/core", tag = "v0.1.0" }
+oaktree-dial = { git = "https://github.com/oaktree-scm/core", tag = "v0.1.0" }
+oaktree-guard = { git = "https://github.com/oaktree-scm/guard", tag = "v0.1.0" }
+oaktree-mount = { git = "https://github.com/oaktree-scm/engine", tag = "v0.1.0" }
+oaktree-server = { git = "https://github.com/oaktree-scm/server", tag = "v0.1.0" }
+oaktree-storage = { git = "https://github.com/oaktree-scm/storage", tag = "v0.1.0" }
+oaktree-testing = { git = "https://github.com/oaktree-scm/server", tag = "v0.1.0" }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+libc = "0.2.191"
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+rustix = { version = "1.1.7", features = ["fs"] }
+seccompiler = "0.5.0"
+serde = { version = "1.0.230", features = ["derive", "rc"] }
+serde_json = "1.0.157"
+tempfile = "3"
+thiserror = "2.0.24"
+tokio = { version = "1.49.0", features = ["full"] }
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "display", "std"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "json"] }
+url = { version = "2.5.9", features = ["serde"] }
+vsock = "0.5.5"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+overflow-checks = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2

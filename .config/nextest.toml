@@ -1,0 +1,6 @@
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[[profile.default.overrides]]
+filter = "test(the_runner_program_works_as_a_service_through_a_cache_and_after_a_crash)"
+slow-timeout = { period = "60s", terminate-after = 4 }
