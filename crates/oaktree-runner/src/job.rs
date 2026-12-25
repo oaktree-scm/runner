@@ -258,7 +258,8 @@ impl Setting<'_> {
             if let Some(above) = place.parent() {
                 fs::create_dir_all(above).map_err(failed)?;
             }
-            fs::write(&place, self.cas.get_blob_bytes(&input.blob)?).map_err(failed)?;
+            let mut file = fs::File::create(&place).map_err(failed)?;
+            self.cas.copy_blob(&input.blob, &mut file)?;
             let mode = if input.executable { 0o755 } else { 0o644 };
             fs::set_permissions(&place, fs::Permissions::from_mode(mode)).map_err(failed)?;
         }
