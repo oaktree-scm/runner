@@ -1,8 +1,49 @@
 use oaktree_client::now_ns;
+use oaktree_core::FileMode;
 use oaktree_testing::Any;
 use serde_json::json;
 use crate::support::{Yard, job, with_machines};
 use tokio::net::TcpListener;
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_link_never_leads_a_job_s_files_out_of_its_machine() -> Any<()> {
+    let disks = tempfile::tempdir()?;
+    let mut trouble = None;
+    let mut yard = Yard::open(|config| trouble = with_machines(config, disks.path()).err()).await?;
+    if let Some(trouble) = trouble {
+        return Err(trouble);
+    }
+    let policy = json!({
+        "org": "ana", "repo": "app", "policy": { "run_outside_changes": true },
+    });
+    yard.ana.ask("repo.set_policy", policy).await?;
+    let project = "[pipelines.test.jobs.first]\nrun = ['bash one.sh']\noutputs = ['dist']\n\
+                   [pipelines.test.jobs.second]\nrun = ['cat dist/marker dist/link']\nneeds = ['first']\n";
+    let one = "rm -rf dist; mkdir dist; echo passed on > dist/marker; echo by a link > dist/link\n";
+    let first = yard.land(&[("oak.toml", project), ("one.sh", one)]).await?;
+    assert_eq!(first["state"], "passed", "{first:#}");
+
+    let outside = tempfile::tempdir()?;
+    let far = outside.path().display().to_string();
+    let bob = yard.server.person("bob").await?;
+    for (path, target) in [("dist", "../../.."), ("dist", far.as_str()), ("dist/link", far.as_str())] {
+        let files = [(path, Some(target.as_bytes()), FileMode::Symlink)];
+        let made = yard.bench.change_of("bob", &bob.key, yard.last, &files, "a link")?;
+        let id = made.id;
+        bob.client.upload_objects("ana", "app", made.frames.into_iter().map(Ok)).await?;
+        let review = json!({
+            "org": "ana", "repo": "app", "title": "hello", "branch": "main", "changes": [id],
+        });
+        bob.ask("review.create", review).await?;
+        let run = yard.finished(&id).await?;
+        let log = yard.log(&run, "second").await?;
+        assert!(!yard.config.data_dir.join("marker").exists(), "it wrote into the runner");
+        assert_eq!(std::fs::read_dir(outside.path())?.count(), 0, "it wrote onto this machine");
+        assert_eq!(run["state"], "passed", "{run:#}\n{log}");
+        assert!(log.contains("passed on\nby a link\n"), "{log}");
+    }
+    yard.close().await
+}
 
 #[tokio::test(flavor = "multi_thread")]
 async fn code_from_a_stranger_runs_in_a_machine_of_its_own() -> Any<()> {

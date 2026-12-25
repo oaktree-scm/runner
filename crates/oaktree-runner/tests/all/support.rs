@@ -193,9 +193,9 @@ pub fn job<'a>(run: &'a Value, name: &str) -> &'a Value {
 }
 
 const KERNEL_SHA256: &str = "e20e46d0c36c55c0d1014eb20576171b3f3d922260d9f792017aeff53af3d4f2";
-const TOOLS: [&str; 17] = [
+const TOOLS: [&str; 18] = [
     "bash", "cat", "chmod", "curl", "dd", "env", "grep", "head", "id", "ls", "mkdir", "nproc",
-    "sleep", "stat", "tail", "uname", "wc",
+    "rm", "sleep", "stat", "tail", "uname", "wc",
 ];
 
 fn copy_into(root: &Path, file: &Path) -> Any<()> {

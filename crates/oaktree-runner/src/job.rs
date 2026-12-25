@@ -13,7 +13,7 @@ use oaktree_crypto::{HybridKemKeypair, HybridKeypair, ObjectId};
 use oaktree_guest::{
     CONTROL_PORT, FromGuest, HOME_DIR, PROXY_ADDRESS, PROXY_PORT, Work, link_name, receive, send,
 };
-use oaktree_mount::{Seen, TreeMount, write_tree};
+use oaktree_mount::{Seen, TreeMount, make_room, write_tree};
 use oaktree_platform::egress::EgressRules;
 use oaktree_platform::job_cache::{MOST_OBSERVED, Observed};
 use oaktree_platform::pipeline_spec::HostRule;
@@ -253,12 +253,10 @@ impl Setting<'_> {
         let blobs: Vec<ObjectId> = self.leased.inputs.iter().map(|input| input.blob).collect();
         self.cas.bring_blobs(&blobs)?;
         for input in &self.leased.inputs {
-            let place = self.dir.path("work").join(input.path.as_str());
+            let work = self.dir.path("work");
+            let place = make_room(&work, &input.path).map_err(|e| RunnerError::File(work, e))?;
             let failed = |e| RunnerError::File(place.clone(), e);
-            if let Some(above) = place.parent() {
-                fs::create_dir_all(above).map_err(failed)?;
-            }
-            let mut file = fs::File::create(&place).map_err(failed)?;
+            let mut file = fs::File::create_new(&place).map_err(failed)?;
             self.cas.copy_blob(&input.blob, &mut file)?;
             let mode = if input.executable { 0o755 } else { 0o644 };
             fs::set_permissions(&place, fs::Permissions::from_mode(mode)).map_err(failed)?;
