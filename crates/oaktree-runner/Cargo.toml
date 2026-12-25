@@ -13,11 +13,10 @@ workspace = true
 
 [dependencies]
 clap = { workspace = true }
-oaktree-auth = { path = "../oaktree-auth" }
 oaktree-client = { path = "../oaktree-client" }
 oaktree-core = { path = "../oaktree-core" }
 oaktree-crypto = { path = "../oaktree-crypto" }
-oaktree-derive = { path = "../oaktree-derive" }
+oaktree-dial = { path = "../oaktree-dial" }
 oaktree-guest = { path = "../oaktree-guest" }
 oaktree-mount = { path = "../oaktree-mount" }
 oaktree-api = { path = "../oaktree-api" }

@@ -1,6 +1,7 @@
 use oaktree_api::egress::EgressRules;
 use oaktree_api::pipeline_spec::HostRule;
-use oaktree_client::{first_to_answer, outside_addresses};
+use oaktree_client::outside_addresses;
+use oaktree_dial::first_to_answer;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::mpsc::SyncSender;
