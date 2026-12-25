@@ -30,7 +30,7 @@ pub enum RunnerError {
     #[error(transparent)]
     Mount(#[from] oaktree_mount::MountError),
     #[error(transparent)]
-    Platform(#[from] oaktree_platform::PlatformError),
+    Api(#[from] oaktree_api::ApiError),
     #[error(transparent)]
     Link(#[from] oaktree_guest::LinkError),
     #[error("could not read JSON: {0}")]

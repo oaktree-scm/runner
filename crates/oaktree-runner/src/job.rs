@@ -1,3 +1,4 @@
+use crate::{Config, RunnerError};
 use crate::config::Image;
 use crate::limits::{Cage, Limits};
 use crate::log::JobLog;
@@ -5,23 +6,22 @@ use crate::machine::{MachineRoom, OVERHEAD_MB, Shape};
 use crate::proxy::{Gate, Proxy};
 use crate::sandbox::{JobDir, Running, start_plain};
 use crate::watch::{Duty, Stopped, Watch};
-use crate::{Config, RunnerError};
-use oaktree_client::remote::Remote;
+use oaktree_api::egress::EgressRules;
+use oaktree_api::job_cache::{MOST_OBSERVED, Observed};
+use oaktree_api::pipeline_spec::HostRule;
+use oaktree_api::redact::Redactor;
+use oaktree_api::runners::{
+    JOB_RECEIPT, JobReceipt, JobReport, LeasePlace, LeasedJob, MOST_OUTPUTS, OutputFile,
+};
+use oaktree_api::secrets::job_secret_context;
 use oaktree_client::{Client, ClientError, Identity};
+use oaktree_client::remote::Remote;
 use oaktree_core::RepoPath;
 use oaktree_crypto::{HybridKemKeypair, HybridKeypair, ObjectId};
 use oaktree_guest::{
     CONTROL_PORT, FromGuest, HOME_DIR, PROXY_ADDRESS, PROXY_PORT, Work, link_name, receive, send,
 };
 use oaktree_mount::{Seen, TreeMount, make_room, write_tree};
-use oaktree_platform::egress::EgressRules;
-use oaktree_platform::job_cache::{MOST_OBSERVED, Observed};
-use oaktree_platform::pipeline_spec::HostRule;
-use oaktree_platform::redact::Redactor;
-use oaktree_platform::runners::{
-    JOB_RECEIPT, JobReceipt, JobReport, LeasePlace, LeasedJob, MOST_OUTPUTS, OutputFile,
-};
-use oaktree_platform::secrets::job_secret_context;
 use oaktree_storage::{SegmentCas, SegmentCasConfig};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -392,7 +392,7 @@ impl Setting<'_> {
         let missing = self.remote.missing(&ids)?;
         let frames = missing.iter().map(|id| {
             let frame = self.cas.get_raw_wire_frame(id);
-            frame.map_err(|error| ClientError::Platform(error.into()))
+            frame.map_err(ClientError::Storage)
         });
         self.remote.upload(frames)?;
         Ok(())
