@@ -36,6 +36,7 @@ use std::time::{Duration, Instant};
 use tokio::runtime::Handle;
 use url::Url;
 
+const LONGEST_FAILURE: usize = 4096;
 const TIME_TO_BOOT: Duration = Duration::from_secs(60);
 const LOOK_EVERY: Duration = Duration::from_millis(5);
 const TRY_AGAIN: Duration = Duration::from_secs(2);
@@ -513,7 +514,9 @@ impl Setting<'_> {
                 outputs: Vec::new(),
             },
         };
-        printed.failure = failure.or(printed.failure);
+        printed.failure = failure
+            .or(printed.failure)
+            .map(|reason| reason.chars().take(LONGEST_FAILURE).collect());
         if let Some(reason) = &printed.failure {
             log.print(format!("[failed] {reason}\n").into_bytes());
         }
