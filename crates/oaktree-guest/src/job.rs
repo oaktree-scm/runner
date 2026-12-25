@@ -1,18 +1,18 @@
-use crate::link::{Place, Stream};
-use oaktree_guest::{
+use crate::{
     CONTROL_PORT, FromGuest, LARGEST_PIECE, LinkError, PROXY_ADDRESS, PROXY_PORT, WORK_DIR, Work,
     receive, send,
 };
+use crate::link::{Place, Stream};
 use rustix::process::{Pid, Signal, kill_process_group};
 use std::fs::File;
-use std::io::{self, PipeWriter, Read, Write};
+use std::io::{PipeWriter, Read, Write, self};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::sync::mpsc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 

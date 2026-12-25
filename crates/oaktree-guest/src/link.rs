@@ -1,5 +1,5 @@
-use oaktree_guest::{LINK_DIR, link_name};
-use std::io::{self, Read, Write};
+use crate::{LINK_DIR, link_name};
+use std::io::{Read, Write, self};
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::path::Path;

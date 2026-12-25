@@ -1,6 +1,6 @@
-use oaktree_guest::loopback::start_loopback;
-use oaktree_guest::layout::{Piece, own_settings, pieces};
-use oaktree_guest::{HOME_DIR, WORK_DIR};
+use crate::{HOME_DIR, WORK_DIR};
+use crate::layout::{Piece, own_settings, pieces};
+use crate::loopback::start_loopback;
 use rustix::mount::{MountFlags, mount, mount_bind_recursive, mount_remount};
 use std::fs;
 use std::io;

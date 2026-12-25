@@ -6,6 +6,7 @@ mod job;
 mod limits;
 mod log;
 mod machine;
+pub mod program;
 mod proxy;
 mod runner;
 mod sandbox;
