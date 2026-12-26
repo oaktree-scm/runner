@@ -35,6 +35,4 @@ url = { workspace = true }
 oaktree-guard = { workspace = true }
 
 [dev-dependencies]
-oaktree-server = { workspace = true }
-oaktree-testing = { workspace = true }
 tempfile = { workspace = true }

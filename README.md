@@ -20,6 +20,6 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo nextest run --workspace
 ```
 
-The tests use [cargo-nextest](https://nexte.st). They need `/dev/kvm`, Firecracker, bubblewrap, FUSE, a systemd user session and a guest kernel at `target/guest/vmlinux`; the operator guide names the one to use. CI runs only those that need none of this. The source has no `unsafe` code and no comments; [guard](https://github.com/oaktree-scm/guard) makes the build refuse both.
+The tests use [cargo-nextest](https://nexte.st). The tests here check the guest layout, the proxy, keys, and how a runner starts, refuses unsafe settings and cleans up after a crash; `tests/starting.rs` needs a systemd user session, so CI leaves it out. The tests that run real jobs with a server live in [proof](https://github.com/oaktree-scm/proof/blob/main/docs/proof.md#with-real-jobs). The source has no `unsafe` code and no comments; [guard](https://github.com/oaktree-scm/guard) makes the build refuse both.
 
 Oak is version 0.1 and has not been used in production. No license has been chosen yet, so the usual copyright rules apply. Found a security problem? [Report it privately](https://github.com/oaktree-scm/.github/blob/main/SECURITY.md).
